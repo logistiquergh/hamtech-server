@@ -1,12 +1,13 @@
 {
   "name": "hamtech-server",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
+  "scripts": { "start": "node server.js" },
   "dependencies": {
+    "@upstash/redis": "^1.34.0",
+    "cors": "^2.8.5",
     "express": "^4.18.2",
-    "cors": "^2.8.5"
+    "nodemailer": "^6.9.14",
+    "pdfkit": "^0.15.0"
   }
 }
