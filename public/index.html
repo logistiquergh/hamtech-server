@@ -339,10 +339,12 @@
             try {
                 const response = await fetch(`${API_URL}/cheques`);
                 const data = await response.json();
+                if (!data.success) throw new Error(data.error || 'Erreur serveur');
                 allData.cheques = data.cheques;
 
                 const statsResponse = await fetch(`${API_URL}/stats`);
                 const stats = await statsResponse.json();
+                if (!stats.success) throw new Error(stats.error || 'Erreur serveur');
                 allData.stats = stats.stats;
 
                 isConnected = true;
@@ -353,6 +355,7 @@
                 console.error('Erreur:', error);
                 isConnected = false;
                 updateConnectionStatus();
+                document.getElementById('updateTime').textContent = '⚠️ ' + error.message;
             }
         }
 
