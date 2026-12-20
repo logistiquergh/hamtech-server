@@ -12,15 +12,17 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
 // ===== Stockage permanent (Upstash Redis) =====
-const redis = new Redis({
-    url: process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL,
-    token: process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN
-});
+// Accepte UPSTASH_REDIS_REST_*, KV_REST_API_* ou toute variable du même type avec une autre préfixe
+const pickEnv = re => { const k = Object.keys(process.env).find(n => re.test(n)); return k ? process.env[k] : undefined; };
+const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || pickEnv(/(REST_API_URL|REDIS_REST_URL)$/);
+const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || pickEnv(/(REST_API_TOKEN|REDIS_REST_TOKEN)$/);
+const redis = new Redis({ url: REDIS_URL, token: REDIS_TOKEN });
 const KEY = 'hamtech:data';
 
 function needRedis() {
-    if (!(process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL) || !(process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN))
-        throw new Error('Base Redis non connectée : variables KV_REST_API_URL / KV_REST_API_TOKEN absentes (voir Vercel > Storage), puis Redeploy');
+    if (REDIS_URL && REDIS_TOKEN) return;
+    const seen = Object.keys(process.env).filter(n => /KV|REDIS|UPSTASH/i.test(n));
+    throw new Error('Base Redis non connectée (URL/token introuvables). Variables vues : ' + (seen.length ? seen.join(', ') : 'aucune') + '. Ajoutez UPSTASH_REDIS_REST_URL et UPSTASH_REDIS_REST_TOKEN dans Vercel > Settings > Environment Variables, puis Redeploy.');
 }
 
 async function getData() {
