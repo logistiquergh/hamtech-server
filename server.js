@@ -18,7 +18,13 @@ const redis = new Redis({
 });
 const KEY = 'hamtech:data';
 
+function needRedis() {
+    if (!(process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL) || !(process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN))
+        throw new Error('Base Redis non connectée : variables KV_REST_API_URL / KV_REST_API_TOKEN absentes (voir Vercel > Storage), puis Redeploy');
+}
+
 async function getData() {
+    needRedis();
     const d = await redis.get(KEY);
     return { cheques: [], transferts: [], clients: [], lastUpdate: null, ...(d || {}) };
 }
